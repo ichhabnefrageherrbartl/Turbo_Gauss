@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbo-Gauß: Anleitung</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1c2230; --muted:#5b6474;
+  --accent:#1d4ed8; --accent-soft:#e8efff;
+  --warn:#b45309; --warn-soft:#fff4e5;
+  --ok:#15803d; --ok-soft:#e7f6ec;
+  --line:#dde1e8;
+  --display:Georgia, "Times New Roman", serif;
+  --body:system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.55;padding:24px 16px 56px}
+main{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 6px}
+h1{font-family:var(--display);font-size:38px;margin:0;line-height:1.18}
+.lead{color:var(--muted);margin:10px 0 0;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.head{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.badge{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center}
+h2{font-size:19px;margin:0;font-weight:650}
+p{margin:0 0 10px}
+p:last-child{margin-bottom:0}
+.rule{background:var(--accent-soft);border-radius:12px;padding:18px 20px;display:grid;gap:12px;justify-items:center;text-align:center}
+.rule .formula{font-size:22px}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:4px;text-align:left}
+.part{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.part b{display:block;color:var(--accent);margin-bottom:2px}
+.matrix-wrap{overflow-x:auto;text-align:center;padding:6px 0}
+.calc{display:grid;gap:8px;margin:12px 0 0}
+.calc-row{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.calc-row .lbl{font-size:14px;color:var(--muted)}
+.calc-row .res{font-size:17px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:14px}
+.warn{background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:12px;padding:14px 16px}
+.warn h3{margin:0 0 6px;font-size:15px;color:var(--warn)}
+.warn ul{margin:0;padding-left:18px}
+.warn li{margin:4px 0}
+.ok-box{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:12px;padding:14px 16px}
+.ok-box h3{margin:0 0 6px;font-size:15px;color:var(--ok)}
+.ok-box p{margin:0}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checklist li{display:flex;gap:10px;align-items:flex-start}
+.checklist li::before{content:"☐";color:var(--accent);font-size:17px;line-height:1.3}
+.example-note{font-size:14px;color:var(--muted);margin:10px 0 0}
+
+.kz-wrap{display:grid;gap:10px;justify-items:center;margin-top:12px}
+.kz-board{position:relative;display:inline-block}
+.kz-table{border-collapse:separate;border-spacing:6px;font-size:20px}
+.kz-table td{width:70px;height:54px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-weight:600}
+.kz-table td.rhs{border-left:3px solid var(--muted)}
+.kz-table td.t{cursor:pointer}
+.kz-table td.t:hover{outline:2px solid var(--accent);outline-offset:1px}
+.kz-table td.t.done{cursor:default;background:var(--ok-soft);color:var(--ok);border-color:var(--ok);outline:none}
+.kz-table td.pv{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.kz-table td.hit-pv,.kz-table td.hit-t{outline:3px solid var(--accent);outline-offset:1px}
+.kz-table td.hit-a,.kz-table td.hit-b{outline:3px solid var(--warn);outline-offset:1px}
+.kz-svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.kz-info{font-size:16px;text-align:center;min-height:48px;max-width:560px}
+.kz-info .b{color:var(--accent);font-weight:700}
+.kz-info .o{color:var(--warn);font-weight:700}
+.kz-reset{font:inherit;font-size:14px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Turbo-Gauß</h1>
+    <p class="lead">Mit dieser Methode machst du Nullen unter einer Zahl, ohne Brüche rechnen zu müssen. Du multiplizierst einfach über Kreuz.</p>
+  </header>
+
+  <section class="card">
+    <div class="head"><span class="badge">1</span><h2>Die Idee</h2></div>
+    <p>Beim Gauß-Algorithmus willst du unter der ersten Zahl der Spalte eine Null erzeugen. Früher hast du dafür einen passenden Faktor gesucht, zum Beispiel −3/10. Bei der Kreuzmultiplikation brauchst du keinen Faktor: Du rechnest die neue Zeile mit den Zahlen aus den beiden Zeilen, die gerade <b>über Kreuz</b> liegen.</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="badge">2</span><h2>Die Regel</h2></div>
+    <figure style="margin:0 0 16px"><svg role="img" aria-label="Kreuzmultiplikation" style="width:100%;height:auto;display:block" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" width="520" height="300" style="display:block" font-family="Arial,sans-serif">
+<line x1="140" y1="65" x2="380" y2="185" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round"/>
+<line x1="140" y1="185" x2="380" y2="65" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+<rect x="80" y="30" width="120" height="70" rx="12" fill="#e8efff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="140" y="75" text-anchor="middle" font-size="30" font-weight="700" fill="#1d4ed8">1</text>
+<rect x="320" y="30" width="120" height="70" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+<text x="380" y="75" text-anchor="middle" font-size="30" font-weight="700" fill="#b45309">4</text>
+<rect x="80" y="150" width="120" height="70" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+<text x="140" y="195" text-anchor="middle" font-size="30" font-weight="700" fill="#b45309">3</text>
+<rect x="320" y="150" width="120" height="70" rx="12" fill="#fff" stroke="#1c2230" stroke-width="2"/>
+<text x="380" y="195" text-anchor="middle" font-size="30" font-weight="700" fill="#1c2230">2</text>
+<text x="140" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Pivot</text>
+<text x="380" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Zahl der Pivotzeile</text>
+<text x="140" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Zahl links</text>
+<text x="380" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2230">Zahl</text>
+<rect x="70" y="262" width="380" height="34" rx="10" fill="#f6f7f9" stroke="#dde1e8"/>
+<text x="260" y="285" text-anchor="middle" font-size="18" fill="#1c2230"><tspan fill="#1d4ed8" font-weight="700">1 · 2</tspan> − <tspan fill="#b45309" font-weight="700">3 · 4</tspan> = −10</text>
+</svg><figcaption style="text-align:center;font-size:13px;color:var(--muted);margin-top:6px">Blau: Pivot mal Zahl. Orange: Zahl links mal Zahl der Pivotzeile.</figcaption></figure>
+    <div class="rule">
+      <div class="formula" data-tex="\text{neue Zahl} = \textcolor{#1d4ed8}{\text{Pivot}} \cdot \text{Zahl} \;-\; \textcolor{#b45309}{\text{Zahl links}} \cdot \text{Zahl der Pivotzeile}"></div>
+      <div class="parts">
+        <div class="part"><b>Pivot</b>Die Zahl oben links in der Spalte, die du gerade als Ausgangspunkt benutzt. Sie bleibt in der Pivotzeile stehen.</div>
+        <div class="part"><b>Zahl</b>Die Zahl der Zeile, die du umrechnest, in der Spalte, die du gerade berechnest.</div>
+        <div class="part"><b>Zahl links</b>Die erste Zahl der Zeile, die du umrechnest. Sie ist die Zahl, die später zur Null werden soll.</div>
+      </div>
+    </div>
+    <p class="example-note" style="margin-top:14px">Du rechnest also immer <b>Pivot mal Zahl</b>, minus <b>Zahl links mal Zahl der Pivotzeile</b>.</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="badge">★</span><h2>Zum Ausprobieren: Kreuz anklicken</h2></div>
+    <p>Klick auf eine Zahl unter dem blauen Pivot. Die Rechnung erscheint, und das Ergebnis wird in das Feld eingetragen und grün markiert.</p>
+    <div class="kz-wrap" id="kzBoard1-wrap">
+      <p style="margin:0;text-align:center"><b>Zum Ausprobieren:</b> Klick auf eine Zahl unter dem blauen Pivot (die 1 oben links).</p>
+      <div class="kz-board" id="kzBoard1">
+        <table class="kz-table"><tr><td class="pv">1</td><td>4</td><td>1</td><td class="rhs">7</td></tr><tr><td>3</td><td class="t" data-r="1" data-c="1">2</td><td class="t" data-r="1" data-c="2">4</td><td class="rhs t" data-r="1" data-c="3">−1</td></tr><tr><td>2</td><td class="t" data-r="2" data-c="1">5</td><td class="t" data-r="2" data-c="2">4</td><td class="rhs t" data-r="2" data-c="3">4</td></tr></table>
+        <svg class="kz-svg"></svg>
+      </div>
+      <div class="kz-info">Klick auf eine Zahl, dann siehst du die Rechnung.</div>
+      <button class="kz-reset" type="button">Zurücksetzen</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="badge">4</span><h2>Beispiel, zweiter Schritt</h2></div>
+    <p>Nach dem ersten Schritt sieht die Matrix so aus. Die Pivotzahl ist jetzt die <b>−10</b> in Zeile 2.</p>
+    <div class="matrix-wrap" style="margin-top:12px">
+      <span data-tex="\left[\begin{array}{ccc|c} 1&4&1&7\\ 0&\boxed{-10}&1&-22\\ 0&-3&2&-10 \end{array}\right]" data-display="true"></span>
+    </div>
+    <div style="margin-top:14px">
+    <div class="kz-wrap" id="kzBoard2-wrap">
+      <p style="margin:0;text-align:center"><b>Zum Ausprobieren:</b> Klick auf eine Zahl unter dem blauen Pivot (die −10 in Zeile 2).</p>
+      <div class="kz-board" id="kzBoard2">
+        <table class="kz-table"><tr><td>1</td><td>4</td><td>1</td><td class="rhs">7</td></tr><tr><td>0</td><td class="pv">−10</td><td>1</td><td class="rhs">−22</td></tr><tr><td>0</td><td>−3</td><td class="t" data-r="2" data-c="2">2</td><td class="rhs t" data-r="2" data-c="3">−10</td></tr></table>
+        <svg class="kz-svg"></svg>
+      </div>
+      <div class="kz-info">Klick auf eine Zahl, dann siehst du die Rechnung.</div>
+      <button class="kz-reset" type="button">Zurücksetzen</button>
+    </div>
+    </div>
+    <div class="matrix-wrap" style="margin-top:14px">
+      <span data-tex="\left[\begin{array}{ccc|c} 1&4&1&7\\ 0&-10&1&-22\\ 0&0&\boxed{-17}&34 \end{array}\right]" data-display="true"></span>
+    </div>
+    <p class="note">Ergebnis der Umformung: Die Matrix ist in Zeilenstufenform. Unter jeder Pivotzahl stehen nur Nullen.</p>
+    <p class="example-note">Die neue Zeile 3 lautet also <span data-tex="-17 \cdot x_3 = 34"></span>. Teilt man beide Seiten durch −17, steht da x₃ = −2.</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="badge">★</span><h2>Rückwärtseinsetzen bis zur Lösung</h2></div>
+    <div class="calc">
+      <div class="calc-row"><span class="lbl">x₃ aus der letzten Zeile</span><span class="res" data-tex="x_3 = -2"></span></div>
+      <div class="calc-row"><span class="lbl">x₂ aus der zweiten Zeile</span><span class="res" data-tex="-10x_2 + x_3 = -22 \Rightarrow -10x_2 = -22 + 2 = -20 \Rightarrow x_2 = 2"></span></div>
+      <div class="calc-row"><span class="lbl">x₁ aus der ersten Zeile</span><span class="res" data-tex="x_1 = 7 - 4\cdot 2 - (-2) = 7 - 8 + 2 = 1"></span></div>
+    </div>
+    <p class="example-note">Lösung: <span data-tex="(x_1; x_2; x_3) = (1; 2; -2)"></span>, also <span data-tex="\mathbb{L} = \{(1;\,2;\,-2)\}"></span></p>
+  </section>
+  <section class="card">
+    <div class="head"><span class="badge">5</span><h2>Ablauf in fünf Schritten</h2></div>
+    <ol class="steps">
+      <li><div>Pivot suchen: die Zahl oben links in der Spalte, die du gerade bearbeitest.</div></li>
+      <li><div>Die nächste Zeile, unter dem Pivot, abschreiben und die Zahl ganz links merken.</div></li>
+      <li><div>Jede Zahl der Zeile nach der Regel berechnen: Pivot mal Zahl, minus Zahl links mal Zahl der Pivotzeile.</div></li>
+      <li><div>Alle Zeilen unter dem Pivot auf diese Weise umrechnen, dann ist die Spalte unten null.</div></li>
+      <li><div>Gemeinsame Teiler kürzen, damit die Zahlen klein bleiben. Dann mit der nächsten Spalte weitermachen.</div></li>
+    </ol>
+  </section>
+
+  <section class="warn">
+    <h3>Fehlerfallen</h3>
+    <ul>
+      <li><b>Reihenfolge:</b> Zuerst das Pivot mal die Zahl, dann minus die Zahl links mal die Pivotzahl. Vertauschen ändert das Ergebnis.</li>
+      <li><b>Vorzeichen:</b> Die Zahl links hat ihr Vorzeichen. Bei −3 wird also minus (−3) gerechnet, das ergibt plus. Schreib es mit Klammern auf, sonst passiert hier ein Fehler.</li>
+      <li><b>Null im Pivot:</b> Steht im Pivotfeld eine 0, musst du zuerst zwei Zeilen tauschen.</li>
+      <li><b>Große Zahlen:</b> Die Werte werden schnell groß. Kürz die Zeile, wenn sich alle Zahlen durch dieselbe Zahl teilen lassen.</li>
+    </ul>
+  </section>
+
+  <section class="ok-box">
+    <h3>Kontrolle am Ende</h3>
+    <p>Setze die Lösung in die <b>Ausgangsgleichungen</b> ein, nicht in die umgeformten. In unserem Beispiel ist die Lösung (1; 2; −2). Die Probe in der ersten Gleichung ergibt 1 + 4·2 + (−2) = 7.</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="badge">✓</span><h2>Checkliste</h2></div>
+    <ul class="checklist">
+      <li>Ich habe das Pivot oben links jeder Spalte gefunden.</li>
+      <li>Ich habe die Zahlen über Kreuz nach der Regel gerechnet.</li>
+      <li>Unter jedem Pivot stehen nur Nullen.</li>
+      <li>Ich habe das Vorzeichen bei jeder Zahl links mit Klammern notiert.</li>
+      <li>Ich habe die Lösung in die Ausgangsgleichungen eingesetzt.</li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script>
+document.querySelectorAll('[data-tex]').forEach(function(el){
+  try{ katex.render(el.getAttribute('data-tex'), el, {displayMode: el.hasAttribute('data-display'), throwOnError:false, trust:true}); }
+  catch(e){ el.textContent = el.getAttribute('data-tex'); }
+});
+</script>
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function fm(n){return n<0?'(−'+(-n)+')':String(n);}
+  function plain(n){return String(n).replace('-', '−');}
+  function setup(id, M, pr, pc){
+    var board=document.getElementById(id);
+    var wrap=document.getElementById(id+'-wrap');
+    var svg=board.querySelector('svg');
+    var info=wrap.querySelector('.kz-info');
+    var resetBtn=wrap.querySelector('.kz-reset');
+    var table=board.querySelector('table');
+    var originals=[];
+    Array.prototype.forEach.call(table.querySelectorAll('td'),function(td){originals.push([td,td.textContent]);});
+    function cell(r,c){return table.rows[r].cells[c];}
+    function center(td){var b=board.getBoundingClientRect(),t=td.getBoundingClientRect();return [t.left-b.left+t.width/2,t.top-b.top+t.height/2];}
+    function line(a,b,color){
+      var p=center(a),q=center(b);
+      var l=document.createElementNS(NS,'line');
+      l.setAttribute('x1',p[0]);l.setAttribute('y1',p[1]);l.setAttribute('x2',q[0]);l.setAttribute('y2',q[1]);
+      l.setAttribute('stroke',color);l.setAttribute('stroke-width','4');l.setAttribute('stroke-linecap','round');l.setAttribute('opacity','.85');
+      svg.appendChild(l);
+    }
+    function clearLines(){
+      while(svg.firstChild){svg.removeChild(svg.firstChild);}
+      Array.prototype.forEach.call(table.querySelectorAll('td'),function(td){td.classList.remove('hit-pv','hit-t','hit-a','hit-b');});
+    }
+    table.addEventListener('click',function(e){
+      var td=e.target.closest('td.t'); if(!td){return;}
+      var r=+td.dataset.r, c=+td.dataset.c;
+      clearLines();
+      var b=board.getBoundingClientRect();
+      svg.setAttribute('viewBox','0 0 '+b.width+' '+b.height);
+      var p=M[pr][pc], x=M[r][c], a=M[r][pc], bb=M[pr][c];
+      var res=p*x-a*bb;
+      cell(pr,pc).classList.add('hit-pv'); cell(r,c).classList.add('hit-t'); cell(r,pc).classList.add('hit-a'); cell(pr,c).classList.add('hit-b');
+      line(cell(pr,pc),cell(r,c),'#1d4ed8');
+      line(cell(r,pc),cell(pr,c),'#b45309');
+      info.innerHTML='<span class="b">'+fm(p)+' · '+fm(x)+'</span> − <span class="o">'+fm(a)+' · '+fm(bb)+'</span>';
+    });
+    resetBtn.addEventListener('click',function(){
+      originals.forEach(function(pair){pair[0].textContent=pair[1];pair[0].classList.remove('done');});
+      clearLines();
+      info.textContent='Klick auf eine Zahl, dann siehst du die Rechnung.';
+    });
+  }
+  setup('kzBoard1', [[1,4,1,7],[3,2,4,-1],[2,5,4,4]], 0, 0);
+  setup('kzBoard2', [[1,4,1,7],[0,-10,1,-22],[0,-3,2,-10]], 1, 1);
+})();
+</script>
+</body>
+</html>
